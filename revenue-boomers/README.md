@@ -10,11 +10,10 @@ audit tool from scratch.
 - Local branch: `revenue-boomers`
 - Remote `upstream` = every-app/open-seo. Sync upstream regularly; keep
   Revenue Boomers changes small and isolated so merges stay clean.
-- GitHub fork under cliffpierreceo was attempted 2026-12-12 and blocked:
-  GitHub App integration returned 403 "Resource not accessible by
-  integration" on POST /repos/every-app/open-seo/forks. The local fork is
-  the working copy until Cliff forks in the GitHub UI or the app permission
-  is fixed; then add that repo as `origin` and push this branch.
+- GitHub fork: https://github.com/cliffpierreceo/open-seo (created
+  2026-12-12; the fork API via the GitHub App returned 403, so Cliff forked
+  in the GitHub UI). This `revenue-boomers` branch is pushed there and is
+  the canonical home; `upstream` tracks every-app/open-seo for updates.
 
 ## What we keep from our own tool
 - 515-keyword seed list (240 city / 55 industry / 219 blog / 1 national),
