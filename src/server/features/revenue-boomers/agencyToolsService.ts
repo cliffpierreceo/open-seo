@@ -28,6 +28,20 @@ export interface AgencyProviderStatus {
   bingWebmaster: boolean;
   keywordsEverywhere: boolean;
   firecrawl: boolean;
+  /** Free Google key for PSI + CrUX; PSI also works keyless (low quota). */
+  googlePsi: boolean;
+  /** No-key free APIs: always available. */
+  commonCrawl: boolean;
+  wayback: boolean;
+  /** Cliff's FreeLLMAPI free-token LLM gateway. */
+  freellm: boolean;
+  /** Optional processing lanes. */
+  jev: boolean;
+  groq: boolean;
+  /** Ergo-only OpenRouter key (model amazon/ergo-1.0). */
+  openRouter: boolean;
+  /** Shared OpenRouter key: Muse + other/free models. */
+  openRouterShared: boolean;
 }
 
 async function providerConfig() {
@@ -55,14 +69,29 @@ async function providerConfig() {
 }
 
 export async function getAgencyProviderStatus(): Promise<AgencyProviderStatus> {
-  const [config, openPageRank, bing, keywordsEverywhere, firecrawl] =
-    await Promise.all([
-      providerConfig(),
-      getOptionalEnvValue("OPEN_PAGERANK_API_KEY"),
-      getOptionalEnvValue("BING_WMT_API_KEY"),
-      getOptionalEnvValue("KEYWORDS_EVERYWHERE_API_KEY"),
-      getOptionalEnvValue("FIRECRAWL_API_KEY"),
-    ]);
+  const [
+    config,
+    openPageRank,
+    bing,
+    keywordsEverywhere,
+    firecrawl,
+    googlePsi,
+    freellm,
+  ] = await Promise.all([
+    providerConfig(),
+    getOptionalEnvValue("OPEN_PAGERANK_API_KEY"),
+    getOptionalEnvValue("BING_WMT_API_KEY"),
+    getOptionalEnvValue("KEYWORDS_EVERYWHERE_API_KEY"),
+    getOptionalEnvValue("FIRECRAWL_API_KEY"),
+    getOptionalEnvValue("GOOGLE_PSI_API_KEY"),
+    getOptionalEnvValue("FREELLM_API_KEY"),
+  ]);
+  const [jev, groq, openRouter, openRouterShared] = await Promise.all([
+    getOptionalEnvValue("JEV_API_KEY"),
+    getOptionalEnvValue("GROQ_API_KEY"),
+    getOptionalEnvValue("OPENROUTER_API_KEY"),
+    getOptionalEnvValue("OPENROUTER_SHARED_API_KEY"),
+  ]);
   return {
     dataForSeo: Boolean(config.dataForSeoLogin && config.dataForSeoPassword),
     serper: Boolean(config.serperApiKey),
@@ -70,6 +99,14 @@ export async function getAgencyProviderStatus(): Promise<AgencyProviderStatus> {
     bingWebmaster: Boolean(bing),
     keywordsEverywhere: Boolean(keywordsEverywhere),
     firecrawl: Boolean(firecrawl),
+    googlePsi: Boolean(googlePsi),
+    commonCrawl: true,
+    wayback: true,
+    freellm: Boolean(freellm),
+    jev: Boolean(jev),
+    groq: Boolean(groq),
+    openRouter: Boolean(openRouter),
+    openRouterShared: Boolean(openRouterShared),
   };
 }
 

@@ -50,6 +50,17 @@ export function AgencyToolsPage({ projectId }: { projectId: string }) {
                   ["Bing Webmaster", status.data.bingWebmaster],
                   ["Keywords Everywhere", status.data.keywordsEverywhere],
                   ["Firecrawl (scrape/map/crawl)", status.data.firecrawl],
+                  ["PageSpeed + CrUX (free Google key)", status.data.googlePsi],
+                  ["Common Crawl (free, no key)", status.data.commonCrawl],
+                  ["Wayback Machine (free, no key)", status.data.wayback],
+                  ["FreeLLM (free LLM)", status.data.freellm],
+                  ["Jev decisions (TypeSafe)", status.data.jev],
+                  ["Groq (fast LLM)", status.data.groq],
+                  ["OpenRouter Ergo-only", status.data.openRouter],
+                  [
+                    "OpenRouter shared (Claude + free)",
+                    status.data.openRouterShared,
+                  ],
                 ] as const
               ).map(([label, on]) => (
                 <li

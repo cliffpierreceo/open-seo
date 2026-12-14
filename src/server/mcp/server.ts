@@ -151,6 +151,25 @@ import {
   listSiteAuditsTool,
 } from "@/server/mcp/tools/site-audit-cleanup-tools";
 import { whoamiTool } from "@/server/mcp/tools/whoami";
+import {
+  mineQuestionsTool,
+  estimateTrafficPotentialTool,
+  listDirectoryChecklistTool,
+  listPrChannelsTool,
+  firecrawlScrapeTool,
+  firecrawlMapTool,
+  pageSpeedInsightsTool,
+  cruxFieldDataTool,
+  commonCrawlCapturesTool,
+  waybackCapturesTool,
+  freeLlmTextTool,
+  jevDecideTool,
+  groqTextTool,
+  ergoTextTool,
+  openRouterSharedTextTool,
+  serpContentGapTool,
+  agencyProviderStatusTool,
+} from "@/server/mcp/tools/agency-tools";
 import { explorePromptTool } from "@/server/mcp/tools/explore-prompt";
 import { registerWidgetResource } from "@/server/mcp/widget-resource";
 import { rememberWidgetResult } from "@/server/mcp/widget-results";
@@ -286,6 +305,24 @@ export function registerOpenSeoTools(
   ) => void,
 ) {
   register(whoamiTool);
+  // Revenue Boomers agency tools (free APIs, processing lanes, SERP gap).
+  register(mineQuestionsTool);
+  register(estimateTrafficPotentialTool);
+  register(listDirectoryChecklistTool);
+  register(listPrChannelsTool);
+  register(firecrawlScrapeTool);
+  register(firecrawlMapTool);
+  register(pageSpeedInsightsTool);
+  register(cruxFieldDataTool);
+  register(commonCrawlCapturesTool);
+  register(waybackCapturesTool);
+  register(freeLlmTextTool);
+  register(jevDecideTool);
+  register(groqTextTool);
+  register(ergoTextTool);
+  register(openRouterSharedTextTool);
+  register(serpContentGapTool);
+  register(agencyProviderStatusTool);
   register(listProjectsTool);
   register(createProjectTool);
   register(archiveProjectTool);

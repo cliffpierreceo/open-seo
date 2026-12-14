@@ -1,10 +1,14 @@
 name: openseo-standalone
 x-app: &app
-  # The published image. To build it from this checkout instead, add
-  # compose.build.yaml (see docs/SELF_HOSTING_DOCKER.md). This file
-  # reads nothing else from the checkout, so it can be pasted into Coolify,
-  # Portainer or Dokploy on its own.
-  image: ${OPENSEO_IMAGE:-ghcr.io/every-app/open-seo-standalone:latest}
+  # Revenue Boomers fork: build from this checkout instead of pulling the
+  # published upstream image, so our agency modules ship. Coolify accepts
+  # only ONE compose file, so the upstream compose.build.yaml override is
+  # merged in here (same build context/dockerfile it declares). The local
+  # image tag is what the built image is stored as on the host.
+  image: ${OPENSEO_IMAGE:-openseo-revenue-boomers:latest}
+  build:
+    context: ../..
+    dockerfile: deploy/standalone/Dockerfile
 x-storage: &storage
   CELLD_BUCKET: openseo
   S3_ENDPOINT: http://storage:9000
@@ -70,6 +74,17 @@ services:
       KEYWORDS_EVERYWHERE_API_KEY: ${KEYWORDS_EVERYWHERE_API_KEY:-}
       FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY:-}
       FIRECRAWL_BASE_URL: ${FIRECRAWL_BASE_URL:-}
+      GOOGLE_PSI_API_KEY: ${GOOGLE_PSI_API_KEY:-}
+      FREELLM_API_KEY: ${FREELLM_API_KEY:-}
+      FREELLM_BASE_URL: ${FREELLM_BASE_URL:-}
+      FREELLM_MODEL: ${FREELLM_MODEL:-}
+      JEV_API_KEY: ${JEV_API_KEY:-}
+      JEV_MODEL: ${JEV_MODEL:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-}
+      OPENROUTER_SHARED_API_KEY: ${OPENROUTER_SHARED_API_KEY:-}
+      OPENROUTER_SHARED_MODEL: ${OPENROUTER_SHARED_MODEL:-}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-}
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}

@@ -135,6 +135,9 @@ declare namespace Cloudflare {
     // Firecrawl external API service (no Firecrawl code in this repo).
     FIRECRAWL_API_KEY?: string;
     FIRECRAWL_BASE_URL?: string;
+    // Free Google Cloud key with PageSpeed Insights API + Chrome UX Report
+    // API enabled. PSI works keyless at shared low quota; CrUX needs the key.
+    GOOGLE_PSI_API_KEY?: string;
     LOCAL_RANK_WORKFLOW: Workflow<
       Parameters<
         // oxlint-disable-next-line typescript-eslint/consistent-type-imports -- preserve ambient Env augmentation
@@ -167,6 +170,23 @@ declare namespace Cloudflare {
     OPENROUTER_BASE_URL?: string;
     // Optional OpenRouter model slug override (defaults in openrouter.ts).
     OPENROUTER_MODEL?: string;
+    // Revenue Boomers: Cliff's FreeLLMAPI free-token gateway. Default/free
+    // LLM when OPENROUTER_API_KEY is unset (see openrouter.ts fallback).
+    FREELLM_API_KEY?: string;
+    FREELLM_BASE_URL?: string;
+    FREELLM_MODEL?: string;
+    // Optional processing lanes: Jev (TypeSafe direct decisions) and Groq
+    // (fast OpenAI-compatible inference). Ergo rides OPENROUTER_API_KEY
+    // with model amazon/ergo-1.0 — no separate env.
+    JEV_API_KEY?: string;
+    JEV_MODEL?: string;
+    GROQ_API_KEY?: string;
+    GROQ_MODEL?: string;
+    GROQ_BASE_URL?: string;
+    // Shared OpenRouter key: Muse + every other/free OpenRouter model.
+    // OPENROUTER_API_KEY above is the Ergo-only lane; keys stay separate.
+    OPENROUTER_SHARED_API_KEY?: string;
+    OPENROUTER_SHARED_MODEL?: string;
   }
 }
 

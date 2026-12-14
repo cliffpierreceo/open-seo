@@ -60,7 +60,7 @@ audit tool from scratch.
 4. Common Crawl backlink gap as a free-data supplement.
 5. n8n webhook: audit a prospect domain -> report link for outreach.
 
-## Agency toolkit (built 2026-12-14, local only — not yet deployed)
+## Agency toolkit (built 2026-12-14)
 
 Cliff approved the full A-list from the open-source/free SEO tool sweep
 ("add everything you suggested"). Built as isolated modules so upstream
@@ -117,6 +117,54 @@ What exists now:
    image SEO), own JSON-LD schema builders, agency ops (content
    pipeline, SOP checklists, revenue attribution, brand monitoring).
 
+10. **Free APIs (no paid credits)** — `freeApiProviders.ts`, own clients,
+    zod-validated: PageSpeed Insights (keyless at shared low quota;
+    free `GOOGLE_PSI_API_KEY` recommended — verified live 2026-12-14,
+    keyless often 429), CrUX field data (same free Google key, enable
+    both APIs on it; key required), Common Crawl index (no key;
+    collinfo + NDJSON captures, 503/504 surfaced, no retry loop),
+    Wayback CDX (no key; most-recent captures + snapshot URLs).
+    Google autocomplete stays query-generation only in the Question
+    Miner — the suggest endpoint is unofficial/unclear-terms, not wired.
+11. **Processing lanes** — FreeLLM is the default free lane
+    (`FREELLM_API_KEY`, base `https://freellm.allstarfeed.com/v1`,
+    model `free`; Cliff's own free-token gateway, cloud key differs
+    from desktop). It is also the fallback LLM for Sam/AI features when
+    `OPENROUTER_API_KEY` is unset (`src/server/lib/openrouter.ts`);
+    manual equivalent: `OPENROUTER_BASE_URL=https://freellm.allstarfeed.com/v1`
+    - `OPENROUTER_MODEL=free` + FreeLLM key as `OPENROUTER_API_KEY`.
+      Optional upgrades, all env-gated with hard caps: Jev/TypeSafe
+      decisions (`JEV_API_KEY`, $0.042/1M input, output free), Groq fast
+      inference (`GROQ_API_KEY`), Ergo big-context (Ergo-only
+      `OPENROUTER_API_KEY`, model `amazon/ergo-1.0`, 100k-char prompt /
+      4000-token caps), and the shared OpenRouter lane
+      (`OPENROUTER_SHARED_API_KEY` — Muse plus every other/free
+      OpenRouter model, NOT Claude-only; model per call, default
+      `~anthropic/claude-sonnet-latest` alias verified on OpenRouter docs
+      2026-11-20; 50k-char / 2000-token caps). Ergo and shared keys are
+      separate so spend/limits never mix.
+12. **MCP agency tools** (`src/server/mcp/tools/agency-tools.ts`,
+    registered in `server.ts`, plugin bumped 1.0.37 → 1.0.38) so
+    coding agents (Claude Code / n8n / Muse) pull agency info via the
+    existing /mcp API-key/OAuth auth: `mine_questions` (≤5 seeds,
+    depth ≤2), `estimate_traffic_potential`, `list_directory_checklist`,
+    `list_pr_channels`, `firecrawl_scrape`, `firecrawl_map` (≤100),
+    `pagespeed_insights`, `crux_field_data`, `common_crawl_captures`,
+    `wayback_captures`, `freellm_text`, `jev_decide` (≤20 questions),
+    `groq_text`, `ergo_text`, `openrouter_shared_text`,
+    `serp_content_gap`, `agency_provider_status`. Costs stated in every
+    tool description; paid inputs hard-capped in schemas.
+13. **SERP Top-10 Content Gap Optimizer** — keyword + our URL → top 10
+    (DataForSEO live $0.002 or 1 Serper credit), Firecrawl scrape
+    capped at 10 competitors + our page (11 credits, estimate shown
+    first), deterministic profile/gap analysis with zero LLM keys
+    (outline, word count, topics, FAQ/schema, links, media; consensus
+    ≥ half the top 10; missing topics/headings/questions; where we
+    already win; target word-count range median→top-quartile, never a
+    promise) + "above and beyond" brief. Synthesis lane selectable:
+    freellm (default) / groq / ergo / shared. MCP tool done; Agency
+    Tools UI section deferred (flagged, not built).
+
 Optional sidecars live in `deploy/standalone/compose.sidecars.yaml`,
 each behind a Compose profile (nothing runs by default): Uptime Kuma
 (`uptime`), lychee (`links`), Unlighthouse (`lighthouse`).
@@ -134,6 +182,17 @@ each behind a Compose profile (nothing runs by default): Uptime Kuma
   Wired through `deploy/standalone/compose.yaml` (init env),
   `scripts/celld/runtime/configure.mjs` (allowlist), `.env.example`,
   and `src/env.d.ts`. Keys are set in Coolify only; never commit values.
+
+- `GOOGLE_PSI_API_KEY` — free Google Cloud key (enable PageSpeed
+  Insights API + Chrome UX Report API on the same key; no billing).
+- `FREELLM_API_KEY`, `FREELLM_BASE_URL`, `FREELLM_MODEL` — FreeLLMAPI
+  free-token gateway; default free LLM lane.
+- `JEV_API_KEY`, `JEV_MODEL` — TypeSafe Jev decisions.
+- `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_BASE_URL` — Groq fast inference.
+- `OPENROUTER_API_KEY` + `OPENROUTER_MODEL` — Ergo-only lane
+  (default model `amazon/ergo-1.0`).
+- `OPENROUTER_SHARED_API_KEY`, `OPENROUTER_SHARED_MODEL` — shared
+  OpenRouter lane: Muse + every other/free model; model per call.
 
 ### License inventory (permissive only — Cliff's rule, 2026-12-14)
 
@@ -153,6 +212,11 @@ own simple version or defer and flag it.
 | lychee (lycheeverse/lychee)                                      | Apache-2.0 OR MIT (verified 2026-12-14)  | Optional sidecar, profile `links`, off by default                                                                                                                                                                                  |
 | DataForSEO / Serper / Open PageRank / Bing / Keywords Everywhere | Commercial APIs (no code embedded)       | Env-gated HTTP clients written by us                                                                                                                                                                                               |
 | Firecrawl                                                        | AGPL upstream — **no code in this repo** | External API service only; our own client (`firecrawlProvider.ts`) calls api.firecrawl.dev (or a self-hosted internal instance via `FIRECRAWL_BASE_URL`). Internal tool for prospect audits, not sold/packaged (Cliff, 2026-12-14) |
+
+| Google PSI / CrUX APIs | Free tier, commercial: yes | Own HTTP clients; optional free key, no code embedded |
+| Common Crawl index / Wayback CDX | Public data, commercial: yes | Own HTTP clients, no key; be considerate with rate (shared non-profit services) |
+| FreeLLMAPI (Cliff's instance) | Own instance, commercial: yes | External OpenAI-compatible service; own client (`freellmProvider.ts`) |
+| Jev (TypeSafe) / Groq / OpenRouter (Ergo + shared) | Commercial APIs, commercial: yes | Env-gated HTTP clients written by us; separate Ergo/shared OpenRouter keys |
 
 Firecrawl note: including it does not put AGPL code in this fork — we
 never copy, embed, or vendor Firecrawl code or its SDK. We call it over
@@ -177,16 +241,22 @@ clustering without a Python service).
 - Common Crawl DuckDB ETL job (plan constants exist; no bulk download
   code yet — watch disk).
 - GSC-vs-live mismatch view, seed-list import presets, branding,
-  MCP tools for the new modules, client portal.
+  client portal. (MCP agency tools shipped 2026-12-14; Agency Tools
+  UI section for the SERP gap optimizer still deferred.)
 - Verify Open PageRank's current endpoint and Keywords Everywhere API
   shape with real keys before relying on them.
 
-### Deploy next steps (once Cliff adds the DataForSEO key)
+### Deploy
 
-Live seo.allstarfeed.com still runs the prebuilt upstream image.
-To ship this fork: switch the Coolify resource from the prebuilt image
-to building from this repo/branch (add `deploy/standalone/compose.build.yaml`
-per docs/SELF_HOSTING_DOCKER.md), add the optional env vars above in
-Coolify, redeploy, then verify Agency Tools loads and Question Miner
-returns clusters for a test seed. Watch Hetzner RAM/disk during the
-build; sidecar profiles stay off unless explicitly enabled.
+Coolify accepts only ONE compose file, so the upstream
+`compose.build.yaml` override is merged into
+`deploy/standalone/compose.yaml`: the `x-app` anchor builds from this
+checkout (`build: context: ../.., dockerfile:
+deploy/standalone/Dockerfile`) with local image tag
+`openseo-revenue-boomers:latest` instead of pulling the ghcr upstream
+image. Point the Coolify resource at this repo/branch, compose file
+`/deploy/standalone/compose.yaml`, add env vars in Coolify (keys are
+pasted by Cliff only), redeploy, then verify Agency Tools loads,
+provider chips are on, and a Question Miner seed returns clusters.
+Watch Hetzner RAM/disk during the build; sidecar profiles stay off
+unless explicitly enabled.

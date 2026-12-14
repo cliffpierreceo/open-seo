@@ -14,8 +14,15 @@ import { getEnvValueSync, getWorkersEnv } from "@/server/lib/runtime-env";
  * resolves.
  */
 export type OpenRouterAccess =
-  | { apiKey: string; baseURL?: string }
+  | { apiKey: string; baseURL?: string; model?: string }
   | { gatewayFetch: typeof fetch };
+
+// Revenue Boomers fork: Cliff's FreeLLMAPI gateway (free-token, OpenAI-
+// compatible) is the default/free LLM when no OpenRouter key is set, so
+// Sam and the AI research features run without paid credits. Explicit
+// OPENROUTER_* env always wins; FREELLM_* is the fallback.
+export const FREELLM_DEFAULT_BASE_URL = "https://freellm.allstarfeed.com/v1";
+export const FREELLM_DEFAULT_MODEL = "free";
 
 const GATEWAY_BASE_URL =
   "https://every-app-gateway.invalid/api/ai/openrouter/api/v1";
@@ -51,7 +58,24 @@ export function getOpenRouterAccess(env: object): OpenRouterAccess | null {
   // Any OpenAI-compatible endpoint that speaks OpenRouter's chat API; unset
   // means OpenRouter itself.
   const baseURL = getEnvValueSync(env, "OPENROUTER_BASE_URL");
-  return apiKey ? { apiKey, baseURL } : null;
+  if (apiKey) {
+    return { apiKey, baseURL, model: getEnvValueSync(env, "OPENROUTER_MODEL") };
+  }
+  // FreeLLMAPI fallback (Revenue Boomers): free-token gateway, model "free"
+  // unless FREELLM_MODEL overrides. Equivalent manual setup would be
+  // OPENROUTER_BASE_URL=https://freellm.allstarfeed.com/v1 +
+  // OPENROUTER_MODEL=free + the FreeLLM key as OPENROUTER_API_KEY.
+  const freellmKey = getEnvValueSync(env, "FREELLM_API_KEY");
+  if (!freellmKey) return null;
+  return {
+    apiKey: freellmKey,
+    baseURL:
+      getEnvValueSync(env, "FREELLM_BASE_URL") ?? FREELLM_DEFAULT_BASE_URL,
+    model:
+      getEnvValueSync(env, "OPENROUTER_MODEL") ??
+      getEnvValueSync(env, "FREELLM_MODEL") ??
+      FREELLM_DEFAULT_MODEL,
+  };
 }
 
 /** Sam's model, from its Durable Object env. Sync: Think's getModel() is. */
@@ -105,7 +129,10 @@ export function buildChatAgentModel(
   modelId?: string,
   reasoningEffort: "max" | "high" | "low" = "max",
 ): LanguageModelV3 {
-  const model = modelId ?? DEFAULT_CHAT_AGENT_MODEL;
+  const model =
+    modelId ??
+    ("apiKey" in access ? access.model : undefined) ??
+    DEFAULT_CHAT_AGENT_MODEL;
   const openrouter =
     "apiKey" in access
       ? createOpenRouter({ apiKey: access.apiKey, baseURL: access.baseURL })
