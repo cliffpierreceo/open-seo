@@ -24,6 +24,11 @@
     "scripts/**",
     // shadcn components are copied in whole; pages use only some exports
     "src/client/components/ui/**",
+    // Revenue Boomers agency toolkit: library modules whose full export
+    // surface is the API for upcoming pipeline/report wiring (see
+    // revenue-boomers/README.md); the Agency Tools page uses part of it.
+    "src/shared/revenue-boomers/*.ts",
+    "src/server/features/revenue-boomers/*.ts",
   ],
   // tests/badseo/ is the standalone broken-SEO fixture worker (own deps/config),
   // like web/ it isn't part of the app's module graph.

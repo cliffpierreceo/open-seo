@@ -58,6 +58,14 @@ const allowed = [
   "GOOGLE_CLIENT_SECRET",
   "GOOGLE_MAPS_API_KEY",
   "CRAWLER_ACCESS_SECRET",
+  // Revenue Boomers agency-tool providers (all optional, env-gated).
+  "SERPER_API_KEY",
+  "OPEN_PAGERANK_API_KEY",
+  "OPEN_PAGERANK_BASE_URL",
+  "BING_WMT_API_KEY",
+  "KEYWORDS_EVERYWHERE_API_KEY",
+  "FIRECRAWL_API_KEY",
+  "FIRECRAWL_BASE_URL",
 ];
 config.vars = {
   ...secrets,

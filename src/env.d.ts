@@ -125,6 +125,16 @@ declare namespace Cloudflare {
     DATAFORSEO_API_KEY: string;
     // Alternative to DATAFORSEO_API_KEY: buy DataForSEO calls through treg.to.
     TREG_API_TOKEN?: string;
+    // Revenue Boomers agency-tool providers; all optional. Features that
+    // need one report a not-configured state instead of failing.
+    SERPER_API_KEY?: string;
+    OPEN_PAGERANK_API_KEY?: string;
+    OPEN_PAGERANK_BASE_URL?: string;
+    BING_WMT_API_KEY?: string;
+    KEYWORDS_EVERYWHERE_API_KEY?: string;
+    // Firecrawl external API service (no Firecrawl code in this repo).
+    FIRECRAWL_API_KEY?: string;
+    FIRECRAWL_BASE_URL?: string;
     LOCAL_RANK_WORKFLOW: Workflow<
       Parameters<
         // oxlint-disable-next-line typescript-eslint/consistent-type-imports -- preserve ambient Env augmentation

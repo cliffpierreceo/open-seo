@@ -87,6 +87,11 @@ const projectNavItems = [
     icon: FileTextIcon,
   },
   {
+    to: "/p/$projectId/agency-tools" as const,
+    label: "Agency Tools",
+    icon: ClipboardTextIcon,
+  },
+  {
     to: "/p/$projectId/context" as const,
     label: "Context",
     icon: BrainIcon,
@@ -159,6 +164,7 @@ export function getProjectNavGroups(projectId: string) {
     {
       label: "AI Tools",
       items: [
+        byPath("/p/$projectId/agency-tools"),
         byPath("/p/$projectId/reports"),
         byPath("/p/$projectId/context"),
         aiNavItem,

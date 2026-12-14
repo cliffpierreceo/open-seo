@@ -1,0 +1,49 @@
+# Optional Revenue Boomers sidecars. NOT part of the default stack:
+# every service is behind a Compose profile, so nothing here runs unless
+# you explicitly enable that profile. Permissive licenses only
+# (see revenue-boomers/README.md license inventory).
+#
+# Usage (from this directory, alongside the main stack):
+#   docker compose -f compose.yaml -f compose.sidecars.yaml \
+#     --profile uptime up -d uptime-kuma
+#   docker compose -f compose.sidecars.yaml --profile links run --rm lychee <url>
+#   docker compose -f compose.sidecars.yaml --profile lighthouse \
+#     run --rm unlighthouse --site https://example.com
+#
+# Watch Hetzner RAM/disk: Uptime Kuma is light (~100-200 MB), lychee is a
+# short-lived checker, Unlighthouse runs headless Chrome per page and is
+# the heavy one — run it on templates/key pages, not every blog URL.
+services:
+  # Uptime Kuma — MIT (louislam/uptime-kuma). Uptime/SSL/status pages.
+  # Host port 3002 because OpenSEO web already uses 3001 by default.
+  # Put it behind Pangolin with protection; it has its own first-run admin.
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    profiles: ["uptime", "sidecars"]
+    ports: ["127.0.0.1:${UPTIME_KUMA_PORT:-3002}:3001"]
+    volumes: [uptime-kuma:/app/data]
+    mem_limit: 512m
+    restart: unless-stopped
+
+  # lychee — Apache-2.0 OR MIT (lycheeverse/lychee). Broken-link checker.
+  # One-shot: pass a URL or file path as the command argument.
+  lychee:
+    image: lycheeverse/lychee:latest
+    profiles: ["links", "sidecars"]
+    mem_limit: 512m
+    restart: "no"
+
+  # Unlighthouse — MIT (harlan-zw/unlighthouse). Site-wide Lighthouse.
+  # No official image; runs via npx in a Node container, which downloads
+  # the package (and Chromium) on first run into the cache volume.
+  unlighthouse:
+    image: node:22-alpine
+    profiles: ["lighthouse", "sidecars"]
+    entrypoint: ["npx", "--yes", "unlighthouse-ci"]
+    volumes: [unlighthouse-cache:/root/.cache]
+    mem_limit: 2g
+    restart: "no"
+
+volumes:
+  uptime-kuma:
+  unlighthouse-cache:
